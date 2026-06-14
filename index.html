@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>LOBO II</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;color:#e2e8f0;font-family:sans-serif;min-height:100vh}
+.inp{width:100%;padding:11px;background:#0f172a;border:1px solid #334155;border-radius:7px;color:#e2e8f0;font-size:15px;font-family:sans-serif}
+.inp:focus{outline:none;border-color:#6366f1}
+select.inp option{background:#1e293b}
+.bp{width:100%;padding:12px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:sans-serif}
+.bs{width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:sans-serif}
+.bg{width:100%;padding:10px;background:#334155;color:#e2e8f0;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:sans-serif}
+.bd{padding:8px 16px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.sbtn{padding:6px 12px;background:transparent;border:1px solid #475569;color:#94a3b8;border-radius:7px;cursor:pointer;font-size:12px;font-family:sans-serif}
+.nbtn{padding:8px 14px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:sans-serif}
+.ibtn{padding:4px 8px;border:none;border-radius:5px;cursor:pointer;font-size:12px;font-family:sans-serif}
+.err{color:#ef4444;font-size:12px;min-height:16px;text-align:center;padding:2px 0}
+.card{background:#1e293b;border-radius:10px;padding:14px;margin-bottom:12px;border:1px solid #334155}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kcard{background:#1e293b;border-radius:10px;padding:12px;border:1px solid #334155;text-align:center}
+.ntab{background:none;border:none;border-bottom:2px solid transparent;color:#64748b;padding:10px 14px;cursor:pointer;font-size:13px;font-family:sans-serif}
+.ntab.on{color:#818cf8;border-bottom-color:#6366f1}
+.chip{padding:4px 10px;border-radius:20px;font-size:12px;cursor:pointer;margin:2px;border:1px solid #334155;background:#1e293b;color:#94a3b8;font-family:sans-serif}
+.chip.on{background:#6366f1;color:#fff;border-color:#6366f1}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+.tbl th{padding:6px 8px;text-align:left;color:#64748b;font-size:10px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #334155;background:#0f172a;white-space:nowrap}
+.tbl td{padding:6px 8px;border-bottom:1px solid #1e293b;white-space:nowrap;vertical-align:middle}
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:16px}
+.mdl{background:#1e293b;border-radius:14px;padding:20px;width:100%;max-width:460px;border:1px solid #334155;max-height:90vh;overflow-y:auto}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.flbl{font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px}
+.toast{display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;color:#fff;font-weight:700;font-size:13px;z-index:999;max-width:300px;text-align:center}
+.urow{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0f172a;border-radius:8px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.tag{padding:3px 10px;border-radius:14px;font-size:12px;display:inline-flex;align-items:center;gap:4px;margin:2px}
+.dok{color:#4ade80}.dwn{color:#facc15}.dng{color:#f87171}.dfl{color:#94a3b8;font-style:italic}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginWrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#1e293b;border-radius:12px;padding:24px;width:100%;max-width:360px">
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:44px">🌱</div>
+      <div style="font-weight:900;font-size:22px;margin-top:6px">LOBO II</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">Registro de Aplicaciones</div>
+    </div>
+    <div id="p0" style="display:flex;flex-direction:column;gap:10px">
+      <button class="bp" id="b0a">👑 Administrador</button>
+      <button class="bs" id="b0b">👤 Iniciar Sesión</button>
+      <button class="bg" id="b0c">📝 Registrarse</button>
+    </div>
+    <div id="p1" style="display:none;flex-direction:column;gap:10px">
+      <p style="text-align:center;color:#94a3b8;font-size:13px">Contraseña de Administrador</p>
+      <input class="inp" type="password" id="ap" placeholder="Contraseña"/>
+      <div class="err" id="e1"></div>
+      <button class="bp" id="b1a">👑 Entrar como Admin</button>
+      <button class="bg" id="b1b">← Volver</button>
+    </div>
+    <div id="p2" style="display:none;flex-direction:column;gap:10px">
+      <p style="text-align:center;color:#94a3b8;font-size:13px">Iniciar Sesión</p>
+      <input class="inp" type="email" id="le" placeholder="Correo electrónico"/>
+      <input class="inp" type="password" id="lp" placeholder="Contraseña"/>
+      <div class="err" id="e2"></div>
+      <button class="bs" id="b2a">Ingresar</button>
+      <button class="bg" id="b2b">¿No tienes cuenta? Regístrate</button>
+      <button class="bg" id="b2c">← Volver</button>
+    </div>
+    <div id="p3" style="display:none;flex-direction:column;gap:10px">
+      <p style="text-align:center;color:#94a3b8;font-size:13px">Crear Cuenta</p>
+      <input class="inp" type="text" id="rn" placeholder="Nombre completo"/>
+      <input class="inp" type="email" id="re" placeholder="Correo electrónico"/>
+      <input class="inp" type="password" id="rp" placeholder="Contraseña (mín. 4)"/>
+      <input class="inp" type="password" id="rp2" placeholder="Confirmar contraseña"/>
+      <div class="err" id="e3"></div>
+      <button class="bs" id="b3a">✅ Crear Cuenta</button>
+      <button class="bg" id="b3b">Ya tengo cuenta</button>
+      <button class="bg" id="b3c">← Volver</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appWrap" style="display:none">
+  <div style="background:#1e293b;border-bottom:1px solid #334155;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:20px">🌱</span>
+      <div>
+        <div style="font-weight:800;font-size:14px">LOBO II</div>
+        <div id="hUser" style="font-size:11px;color:#64748b"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span id="hBadge" style="padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#fff"></span>
+      <button class="sbtn" id="bExcel">📥 Excel</button>
+      <button class="nbtn" id="bNueva">+ Nueva</button>
+      <button class="sbtn" id="bSalir">Salir</button>
+    </div>
+  </div>
+  <div style="background:#0f172a;display:flex;border-bottom:1px solid #1e293b;position:sticky;top:52px;z-index:9">
+    <button class="ntab on" id="tab1">📋 Registros</button>
+    <button class="ntab" id="tab2" style="display:none">⚙️ Admin</button>
+  </div>
+
+  <!-- REGISTROS -->
+  <div id="v1" style="padding:14px;max-width:1000px;margin:0 auto;padding-bottom:80px">
+    <div id="kpis" class="kgrid"></div>
+    <div class="card" style="padding:10px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span style="font-size:13px;color:#94a3b8"><b style="color:#e2e8f0">Historial PDF</b> — 185 registros</span>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#94a3b8">
+          <input type="checkbox" id="chH" style="width:15px;height:15px;accent-color:#6366f1"/> Incluir
+        </label>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:8px">Filtros</div>
+      <input class="inp" id="bq" placeholder="🔍 Buscar..." style="margin-bottom:10px"/>
+      <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:5px">Equipo</div>
+      <div id="fEq" style="display:flex;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:5px">Mes</div>
+      <div id="fMes" style="display:flex;flex-wrap:wrap"></div>
+    </div>
+    <div class="card">
+      <div id="tInfo" style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:8px"></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    </div>
+    <div class="card" style="padding:10px 14px;font-size:12px;display:flex;gap:14px;flex-wrap:wrap">
+      <span class="dok">● ±5% Normal</span><span class="dwn">● 5-15% Atención</span>
+      <span class="dng">● &gt;15% Crítico</span><span class="dfl">● Foliar</span>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="v2" style="display:none;padding:14px;max-width:1000px;margin:0 auto;padding-bottom:80px">
+    <div style="font-weight:800;font-size:16px;margin-bottom:14px">⚙️ Panel de Administración</div>
+    <div class="card" style="border-top:3px solid #6366f1">
+      <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:8px">🧪 Productos</div>
+      <p style="color:#94a3b8;font-size:12px;margin-bottom:10px">Agrega químicos personalizados para todos los usuarios.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input class="inp" id="inpP" placeholder="Ej: HUMIX PLUS..."/>
+        <button class="nbtn" id="bAddP" style="white-space:nowrap">+ Agregar</button>
+      </div>
+      <div id="pList"></div>
+      <p style="font-size:11px;color:#475569;margin-top:8px">Gris=base · Azul=personalizado (×)</p>
+    </div>
+    <div class="card" style="border-top:3px solid #16a34a">
+      <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:8px">📥 Exportar</div>
+      <button class="bs" id="bExcel2" style="padding:12px">📥 Descargar Excel completo</button>
+    </div>
+    <div class="card" style="border-top:3px solid #0891b2">
+      <div id="uTit" style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:8px">👥 Usuarios</div>
+      <div id="uList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="ovl" id="mOvl" style="display:none">
+  <div class="mdl">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b id="mTit" style="font-size:15px"></b>
+      <button class="sbtn" id="mCerrar">✕</button>
+    </div>
+    <div class="fg2">
+      <div><label class="flbl">Fecha <span id="fNota" style="color:#f87171;font-size:10px"></span></label><input class="inp" type="date" id="mF"/></div>
+      <div><label class="flbl">Equipo</label><select class="inp" id="mEq"></select></div>
+    </div>
+    <div class="fg2">
+      <div><label class="flbl">Turno</label><select class="inp" id="mTr"></select></div>
+      <div style="background:#0f172a;border-radius:7px;padding:8px;font-size:12px;display:flex;flex-direction:column;justify-content:center;gap:3px">
+        <span style="color:#64748b">EQ/TR: <b id="mEqtr" style="color:#818cf8"></b></span>
+        <span style="color:#64748b">Nominal: <b id="mNom" style="color:#4ade80"></b></span>
+      </div>
+    </div>
+    <div style="margin-bottom:8px"><label class="flbl">Producto</label><select class="inp" id="mPr"></select></div>
+    <div id="nWrap" style="display:none;gap:8px;margin-bottom:8px;align-items:center">
+      <input class="inp" id="nInp" placeholder="Nombre del nuevo químico..."/>
+      <button class="bs" id="bUsarN" style="padding:9px 12px;white-space:nowrap;width:auto">✓ Usar</button>
+      <button class="bg" id="bCancelN" style="padding:9px 10px;width:auto">✕</button>
+    </div>
+    <p id="nHint" style="display:none;font-size:11px;color:#64748b;margin-bottom:8px">💡 Se guardará para todos los usuarios.</p>
+    <div style="margin-bottom:10px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#94a3b8">
+        <input type="checkbox" id="mFol" style="width:15px;height:15px;accent-color:#6366f1"/> Foliar / Contorneo
+      </label>
+    </div>
+    <div id="cWrap" class="fg2">
+      <div><label class="flbl">C. Inicial (L/h)</label><input class="inp" type="number" id="mCi" placeholder="450"/><span id="dI" style="font-size:11px;margin-top:2px;display:block"></span></div>
+      <div><label class="flbl">C. Final (L/h)</label><input class="inp" type="number" id="mCf" placeholder="460"/><span id="dF" style="font-size:11px;margin-top:2px;display:block"></span></div>
+    </div>
+    <div style="margin-bottom:14px"><label class="flbl">Observación</label><input class="inp" type="text" id="mOb" placeholder="Parcelas, notas..."/></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="bg" id="mCancel" style="width:auto;padding:10px 16px">Cancelar</button>
+      <button class="bp" id="mGuardar" style="width:auto;padding:10px 16px">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="ovl" id="cOvl" style="display:none">
+  <div style="background:#1e293b;border-radius:12px;padding:22px;width:100%;max-width:300px;border:1px solid #dc2626;text-align:center">
+    <div style="font-size:30px;margin-bottom:10px">⚠️</div>
+    <p style="margin-bottom:14px;font-size:14px">¿Eliminar este registro?</p>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="bg" id="cNo" style="width:auto;padding:8px 16px">Cancelar</button>
+      <button class="bd" id="cSi">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+var AP="94pelecama";
+var EQS=["EQ09","EQ10","EQ11","EQ12","EQ13","EQ14","EQ15","EQ16","EQ17","EQ18","EQ19","EQ20"];
+var TRS=["TR01","TR02","TR03","TR04","TR05"];
+var PB=["AQUAZIX","AQUACLEAN","ACIDO SULFURICO","FERROSO","Full Vic 20","Aminofull","Aminofull+Urea","Urea agricola","FULVIC+UREA","BIOXTRAL y BLINDAMIN","HUMUS","VIATRIS FERTHIRRO","Aquazix y Acido"];
+var CN={EQ09TR01:542,EQ09TR02:543,EQ09TR03:543,EQ09TR04:676,EQ09TR05:571,EQ10TR01:614,EQ10TR02:646,EQ10TR03:546,EQ10TR04:547,EQ10TR05:547,EQ11TR01:550,EQ11TR02:545,EQ11TR03:545,EQ11TR04:545,EQ11TR05:522,EQ12TR01:524,EQ12TR02:548,EQ12TR03:453,EQ12TR04:438,EQ12TR05:544,EQ13TR01:613,EQ13TR02:606,EQ13TR03:613,EQ13TR04:614,EQ13TR05:613,EQ14TR01:548,EQ14TR02:534,EQ14TR03:536,EQ14TR04:571,EQ14TR05:517,EQ15TR01:488,EQ15TR02:614,EQ15TR03:613,EQ15TR04:613,EQ15TR05:389,EQ16TR01:547,EQ16TR02:541,EQ16TR03:546,EQ16TR04:545,EQ16TR05:367,EQ17TR01:640,EQ17TR02:546,EQ17TR03:546,EQ17TR04:516,EQ17TR05:443,EQ18TR01:382,EQ18TR02:507,EQ18TR03:546,EQ18TR04:543,EQ18TR05:620,EQ19TR01:512,EQ19TR02:538,EQ19TR03:530,EQ19TR04:462,EQ19TR05:543,EQ20TR01:225,EQ20TR02:220,EQ20TR03:221,EQ20TR04:191,EQ20TR05:247};
+var HD=[];
+
+var _role=null,_user=null,_recs=[],_prods=[],_fEq="Todos",_fMes="Todos",_eId=null,_dId=null,_tt=null;
+
+function g(id){return document.getElementById(id)}
+function ls(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function hoy(){return new Date().toISOString().slice(0,10)}
+function fmt(d){if(!d)return"-";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function dv(c,k){var n=CN[k];if(!n||!c)return null;return(c-n)/n*100}
+function dvH(v,f){if(f)return'<span class="dfl">Foliar</span>';if(v==null)return'-';var c=Math.abs(v)<=5?"dok":Math.abs(v)<=15?"dwn":"dng";return'<span class="'+c+'">'+(v>0?"+":"")+v.toFixed(1)+"%</span>"}
+function toast(m,t){var e=g("toast");e.textContent=m;e.style.background=t==="e"?"#dc2626":t==="w"?"#d97706":"#16a34a";e.style.display="block";if(_tt)clearTimeout(_tt);_tt=setTimeout(function(){e.style.display="none"},3000)}
+
+function showP(n){
+  for(var i=0;i<=3;i++){var p=g("p"+i);if(p)p.style.display=i===n?"flex":"none";}
+  g("e1").textContent="";g("e2").textContent="";g("e3").textContent="";
+}
+function doAdmin(){
+  if(g("ap").value===AP)boot({id:"admin",nombre:"Administrador",rol:"admin"});
+  else g("e1").textContent="Contraseña incorrecta";
+}
+function doLogin(){
+  var em=g("le").value.trim().toLowerCase(),pa=g("lp").value;
+  var users=ls("l2u",[]),u=null;
+  for(var i=0;i<users.length;i++)if(users[i].email===em&&users[i].pass===pa){u=users[i];break}
+  if(!u){g("e2").textContent="Correo o contraseña incorrectos";return}
+  if(u.activo===false){g("e2").textContent="Cuenta desactivada";return}
+  boot(u);
+}
+function doReg(){
+  var n=g("rn").value.trim(),em=g("re").value.trim().toLowerCase(),pa=g("rp").value,pa2=g("rp2").value;
+  if(!n||!em||!pa){g("e3").textContent="Complete todos los campos";return}
+  if(pa!==pa2){g("e3").textContent="Las contraseñas no coinciden";return}
+  if(pa.length<4){g("e3").textContent="Contraseña mínimo 4 caracteres";return}
+  var users=ls("l2u",[]);
+  for(var i=0;i<users.length;i++)if(users[i].email===em){g("e3").textContent="Correo ya registrado";return}
+  var u={id:uid(),nombre:n,email:em,pass:pa,rol:"user",activo:true,fechaReg:hoy()};
+  users.push(u);sv("l2u",users);boot(u);
+}
+function boot(u){
+  _role=u.rol;_user=u;
+  _recs=ls("l2r",[]);
+  var ex=ls("l2p",[]);_prods=PB.slice();
+  for(var i=0;i<ex.length;i++)if(_prods.indexOf(ex[i])<0)_prods.push(ex[i]);
+  g("loginWrap").style.display="none";
+  g("appWrap").style.display="block";
+  g("hUser").textContent=u.nombre;
+  g("hBadge").textContent=u.rol==="admin"?"👑 Admin":"👤 Usuario";
+  g("hBadge").style.background=u.rol==="admin"?"#6366f1":"#0891b2";
+  if(u.rol==="admin")g("tab2").style.display="block";
+  buildFEq();buildFMes();render();
+}
+
+function setTab(n){
+  g("v1").style.display=n===1?"block":"none";
+  g("v2").style.display=n===2?"block":"none";
+  g("tab1").className="ntab"+(n===1?" on":"");
+  g("tab2").className="ntab"+(n===2?" on":"");
+  if(n===2)renderAdmin();
+}
+function mkChip(txt,active,fn){
+  var b=document.createElement("button");
+  b.className="chip"+(active?" on":"");
+  b.textContent=txt;
+  b.addEventListener("click",fn);
+  return b;
+}
+function buildFEq(){
+  var w=g("fEq");w.innerHTML="";
+  ["Todos"].concat(EQS).forEach(function(eq){
+    w.appendChild(mkChip(eq,eq===_fEq,function(){_fEq=eq;buildFEq();render()}));
+  });
+}
+function buildFMes(){
+  var s=new Set();HD.concat(_recs).forEach(function(r){s.add(r.fecha.slice(0,7))});
+  var ms=["Todos"].concat(Array.from(s).sort().reverse());
+  var N=["","Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+  var w=g("fMes");w.innerHTML="";
+  ms.forEach(function(m){
+    var l=m==="Todos"?"Todos":N[+m.split("-")[1]]+" "+m.split("-")[0];
+    w.appendChild(mkChip(l,m===_fMes,function(){_fMes=m;buildFMes();render()}));
+  });
+}
+function getF(){
+  var base=g("chH").checked?HD.concat(_recs):_recs.slice();
+  var q=(g("bq").value||"").toLowerCase();
+  return base.filter(function(r){
+    if(_fEq!=="Todos"&&r.equipo!==_fEq)return false;
+    if(_fMes!=="Todos"&&!r.fecha.startsWith(_fMes))return false;
+    if(q&&!(r.eqtr||"").toLowerCase().includes(q)&&!(r.producto||"").toLowerCase().includes(q)&&!(r.obs||"").toLowerCase().includes(q)&&!(r.u||"").toLowerCase().includes(q))return false;
+    return true;
+  }).sort(function(a,b){return b.fecha.localeCompare(a.fecha)});
+}
+function kc(v,c,l){return'<div class="kcard"><div style="font-size:22px;font-weight:900;color:'+c+'">'+v+'</div><div style="font-size:11px;color:#64748b;margin-top:2px">'+l+'</div></div>'}
+function render(){
+  var fl=getF(),isA=_role==="admin";
+  var vals=fl.filter(function(r){return !r.f&&(r.cf!=null||r.ci!=null)}).map(function(r){return dv(r.cf!=null?r.cf:r.ci,r.eqtr)}).filter(function(v){return v!=null});
+  var prom=vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:null;
+  var dc=prom==null?"#475569":Math.abs(prom)<=5?"#4ade80":Math.abs(prom)<=15?"#facc15":"#f87171";
+  g("kpis").innerHTML=kc(_recs.length,"#818cf8","Registros nuevos")+kc(fl.filter(function(r){return !r.f}).length,"#4ade80","Con caudal")+kc(fl.filter(function(r){return r.f}).length,"#94a3b8","Foliar")+kc(prom==null?"—":(prom>0?"+":"")+prom.toFixed(1)+"%",dc,"Desv. promedio");
+  g("tInfo").textContent=fl.length+" registro"+(fl.length!==1?"s":"");
+  var ths="<tr>";["Fecha","EQ/TR","Producto","C.Nom","C.Ini","C.Fin","Dev.I","Dev.F","Obs","Usuario","Fuente"].forEach(function(c){ths+="<th>"+c+"</th>"});
+  if(isA)ths+="<th>Acc.</th>";
+  g("th").innerHTML=ths+"</tr>";
+  var h="";
+  if(!fl.length)h="<tr><td colspan='"+(isA?12:11)+"' style='text-align:center;padding:20px;color:#475569'>Sin registros</td></tr>";
+  fl.forEach(function(r){
+    var n=CN[r.eqtr]||"-",di=dv(r.ci,r.eqtr),df=dv(r.cf,r.eqtr),pdf=r.u==="PDF";
+    h+="<tr style='"+(r.f?"background:#0d1f0d":"")+";border-bottom:1px solid #1e293b'>"
+      +"<td>"+fmt(r.fecha)+"</td><td><b style='color:#818cf8'>"+r.eqtr+"</b></td>"
+      +"<td style='max-width:100px;overflow:hidden;text-overflow:ellipsis'>"+r.producto+"</td>"
+      +"<td style='color:#4ade80'>"+n+"</td>"
+      +"<td>"+(r.ci!=null?r.ci:"-")+"</td><td>"+(r.cf!=null?r.cf:"-")+"</td>"
+      +"<td>"+dvH(di,r.f)+"</td><td>"+dvH(df,r.f)+"</td>"
+      +"<td style='color:#64748b;max-width:100px;overflow:hidden;text-overflow:ellipsis;font-size:11px'>"+(r.obs||"-")+"</td>"
+      +"<td style='color:#64748b;font-size:11px'>"+(r.u||"-")+"</td>"
+      +"<td>"+(pdf?"<span style='font-size:10px;color:#64748b;border:1px solid #334155;padding:2px 5px;border-radius:4px'>PDF</span>":"<span style='font-size:10px;color:#818cf8;border:1px solid #6366f133;padding:2px 5px;border-radius:4px'>Nuevo</span>")+"</td>"
+      +(isA?"<td>"+(pdf?"":"<button class='ibtn' data-e='"+r.id+"' style='background:#1e40af;color:#fff;margin-right:3px'>✏️</button><button class='ibtn' data-d='"+r.id+"' style='background:#7f1d1d;color:#fff'>🗑️</button>")+"</td>":"")
+      +"</tr>";
+  });
+  g("tb").innerHTML=h;
+  document.querySelectorAll("[data-e]").forEach(function(b){b.addEventListener("click",function(){openModal(b.getAttribute("data-e"))})});
+  document.querySelectorAll("[data-d]").forEach(function(b){b.addEventListener("click",function(){_dId=b.getAttribute("data-d");g("cOvl").style.display="flex"})});
+}
+function poblarP(){
+  var s=g("mPr"),cv=s.value;s.innerHTML="";
+  _prods.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=(PB.indexOf(p)<0?"★ ":"")+p;s.appendChild(o)});
+  if(_role==="admin"){var o=document.createElement("option");o.value="__n";o.textContent="➕ Agregar nuevo producto...";s.appendChild(o)}
+  if(cv&&_prods.indexOf(cv)>=0)s.value=cv;
+}
+function updN(){var k=g("mEq").value+g("mTr").value;g("mEqtr").textContent=k;g("mNom").textContent=(CN[k]||"-")+" L/h";updD()}
+function updD(){var k=g("mEq").value+g("mTr").value;var ci=parseFloat(g("mCi").value),cf=parseFloat(g("mCf").value);g("dI").innerHTML=isNaN(ci)?"":dvH(dv(ci,k),false);g("dF").innerHTML=isNaN(cf)?"":dvH(dv(cf,k),false)}
+function openModal(id){
+  _eId=id||null;
+  var r=id?_recs.filter(function(x){return x.id===id})[0]:null;
+  g("mTit").textContent=r?"✏️ Editar":"➕ Nueva Aplicación";
+  g("fNota").textContent=_role==="admin"?"":"(solo hoy)";
+  var eq=g("mEq");eq.innerHTML="";EQS.forEach(function(e){var o=document.createElement("option");o.value=e;o.textContent=e;eq.appendChild(o)});
+  var tr=g("mTr");tr.innerHTML="";TRS.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;tr.appendChild(o)});
+  poblarP();
+  g("mF").value=r?r.fecha:hoy();
+  g("mEq").value=r?r.equipo:"EQ09";
+  g("mTr").value=r?r.turno:"TR01";
+  if(r&&_prods.indexOf(r.producto)>=0)g("mPr").value=r.producto;
+  g("mFol").checked=r?r.f:false;
+  g("mCi").value=r&&r.ci!=null?r.ci:"";
+  g("mCf").value=r&&r.cf!=null?r.cf:"";
+  g("mOb").value=r?r.obs||"":"";
+  g("mF").readOnly=_role!=="admin";
+  g("mF").style.opacity=_role==="admin"?"1":"0.6";
+  g("nWrap").style.display="none";g("nHint").style.display="none";
+  g("cWrap").style.display=g("mFol").checked?"none":"grid";
+  updN();updD();
+  g("mOvl").style.display="flex";
+}
+function cerrarModal(){g("mOvl").style.display="none"}
+function guardar(){
+  var f=g("mF").value,eq=g("mEq").value,tr=g("mTr").value,pr=g("mPr").value;
+  if(!f||!eq||!tr||!pr||pr==="__n"){alert("Faltan campos obligatorios");return}
+  if(_role!=="admin"&&f!==hoy()){alert("Solo puedes registrar aplicaciones del día de hoy");return}
+  var item={id:_eId||uid(),fecha:f,equipo:eq,turno:tr,eqtr:eq+tr,producto:pr,ci:g("mCi").value?parseFloat(g("mCi").value):null,cf:g("mCf").value?parseFloat(g("mCf").value):null,obs:g("mOb").value,f:g("mFol").checked,u:_user.nombre,ts:new Date().toISOString()};
+  if(_eId)_recs=_recs.map(function(r){return r.id===_eId?item:r});else _recs.push(item);
+  sv("l2r",_recs);buildFMes();render();cerrarModal();toast(_eId?"✅ Actualizado":"✅ Guardado");
+}
+function usarN(){
+  var p=g("nInp").value.trim();if(!p)return;
+  if(_prods.indexOf(p)<0){_prods.push(p);sv("l2p",_prods.filter(function(x){return PB.indexOf(x)<0}));toast("✅ ""+p+"" agregado")}
+  poblarP();g("mPr").value=p;g("nWrap").style.display="none";g("nHint").style.display="none";g("nInp").value="";
+}
+function addProd(){
+  var p=g("inpP").value.trim();
+  if(!p){toast("Escribe el nombre","e");return}
+  if(_prods.filter(function(x){return x.toLowerCase()===p.toLowerCase()}).length){toast("Ya existe","w");return}
+  _prods.push(p);sv("l2p",_prods.filter(function(x){return PB.indexOf(x)<0}));
+  g("inpP").value="";toast("✅ ""+p+"" agregado");renderAdmin();
+}
+function renderAdmin(){
+  var pl=g("pList");pl.innerHTML="";
+  _prods.forEach(function(p){
+    var isB=PB.indexOf(p)>=0;
+    var s=document.createElement("span");
+    s.className="tag";
+    s.style.background=isB?"#1e293b":"#1e3a5f";
+    s.style.border="1px solid "+(isB?"#334155":"#3b82f6");
+    s.style.color=isB?"#94a3b8":"#93c5fd";
+    s.textContent=p;
+    if(!isB){
+      var b=document.createElement("button");
+      b.style.cssText="background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px;padding:0;font-weight:700";
+      b.textContent="×";
+      var pp=p;
+      b.addEventListener("click",function(){
+        _prods=_prods.filter(function(x){return x!==pp});
+        sv("l2p",_prods.filter(function(x){return PB.indexOf(x)<0}));
+        toast("🗑️ Eliminado");renderAdmin();
+      });
+      s.appendChild(b);
+    }
+    pl.appendChild(s);
+  });
+  var users=ls("l2u",[]);
+  g("uTit").textContent="👥 Usuarios ("+users.length+")";
+  var ul=g("uList");ul.innerHTML="";
+  if(!users.length){ul.innerHTML="<p style='color:#64748b;font-size:13px'>No hay usuarios aún.</p>";return}
+  users.forEach(function(u){
+    var d=document.createElement("div");d.className="urow";
+    d.innerHTML="<div><div style='font-weight:700'>"+u.nombre+"</div><div style='font-size:11px;color:#64748b'>"+u.email+"</div></div>"
+      +"<div style='display:flex;gap:6px;align-items:center'>"
+      +"<span style='padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#fff;background:"+(u.activo===false?"#dc2626":"#16a34a")+"'>"+(u.activo===false?"⛔":"✅")+"</span>"
+      +"<button class='ibtn' data-tog='"+u.id+"' style='background:#334155;color:#e2e8f0'>"+(u.activo===false?"🔓":"🔒")+"</button>"
+      +"<button class='ibtn' data-du='"+u.id+"' style='background:#7f1d1d22;color:#ef4444'>🗑️</button>"
+      +"</div>";
+    ul.appendChild(d);
+  });
+  document.querySelectorAll("[data-tog]").forEach(function(b){b.addEventListener("click",function(){var id=this.getAttribute("data-tog");var us=ls("l2u",[]).map(function(u){return u.id===id?Object.assign({},u,{activo:u.activo===false}):u});sv("l2u",us);toast("Actualizado");renderAdmin()})});
+  document.querySelectorAll("[data-du]").forEach(function(b){b.addEventListener("click",function(){if(!confirm("¿Eliminar usuario?"))return;var id=this.getAttribute("data-du");sv("l2u",ls("l2u",[]).filter(function(u){return u.id!==id}));toast("🗑️ Eliminado");renderAdmin()})});
+}
+function doExcel(){
+  var all=HD.concat(_recs).sort(function(a,b){return a.fecha.localeCompare(b.fecha)});
+  var d=hoy();
+  var h='<html><head><meta charset="UTF-8"/></head><body><table border="1"><tr><th>Fecha</th><th>EQ/TR</th><th>Producto</th><th>Nominal</th><th>C.Ini</th><th>C.Fin</th><th>Desv.</th><th>Obs</th><th>Usuario</th></tr>';
+  all.forEach(function(r){var n=CN[r.eqtr]||"-";var c=r.cf!=null?r.cf:r.ci;var dev=r.f?"Foliar":(c&&n!="-"?((c-n)/n*100).toFixed(1)+"%":"-");h+="<tr><td>"+fmt(r.fecha)+"</td><td>"+r.eqtr+"</td><td>"+r.producto+"</td><td>"+n+"</td><td>"+(r.ci!=null?r.ci:"-")+"</td><td>"+(r.cf!=null?r.cf:"-")+"</td><td>"+dev+"</td><td>"+(r.obs||"")+"</td><td>"+(r.u||"")+"</td></tr>"});
+  h+="</table></body></html>";
+  var blob=new Blob([h],{type:"application/vnd.ms-excel;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="LOBO2_"+d+".xls";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);toast("✅ Excel descargado");
+}
+
+// EVENTOS - mismo patrón que funcionó
+g("b0a").addEventListener("click",function(){showP(1);setTimeout(function(){g("ap").focus()},100)});
+g("b0b").addEventListener("click",function(){showP(2)});
+g("b0c").addEventListener("click",function(){showP(3)});
+g("b1a").addEventListener("click",doAdmin);
+g("ap").addEventListener("keydown",function(e){if(e.key==="Enter")doAdmin()});
+g("b1b").addEventListener("click",function(){showP(0);g("ap").value=""});
+g("b2a").addEventListener("click",doLogin);
+g("lp").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin()});
+g("b2b").addEventListener("click",function(){showP(3)});
+g("b2c").addEventListener("click",function(){showP(0)});
+g("b3a").addEventListener("click",doReg);
+g("b3b").addEventListener("click",function(){showP(2)});
+g("b3c").addEventListener("click",function(){showP(0)});
+g("bSalir").addEventListener("click",function(){location.reload()});
+g("bExcel").addEventListener("click",doExcel);
+g("bExcel2").addEventListener("click",doExcel);
+g("bNueva").addEventListener("click",function(){openModal(null)});
+g("tab1").addEventListener("click",function(){setTab(1)});
+g("tab2").addEventListener("click",function(){setTab(2)});
+g("chH").addEventListener("change",render);
+g("bq").addEventListener("input",render);
+g("mEq").addEventListener("change",updN);
+g("mTr").addEventListener("change",updN);
+g("mCi").addEventListener("input",updD);
+g("mCf").addEventListener("input",updD);
+g("mFol").addEventListener("change",function(){g("cWrap").style.display=this.checked?"none":"grid"});
+g("mPr").addEventListener("change",function(){var v=this.value==="__n";g("nWrap").style.display=v?"flex":"none";g("nHint").style.display=v?"block":"none";if(v)setTimeout(function(){g("nInp").focus()},100)});
+g("bUsarN").addEventListener("click",usarN);
+g("bCancelN").addEventListener("click",function(){g("nWrap").style.display="none";g("nHint").style.display="none";g("mPr").value=_prods[0]||"AQUAZIX"});
+g("bAddP").addEventListener("click",addProd);
+g("inpP").addEventListener("keydown",function(e){if(e.key==="Enter")addProd()});
+g("mCerrar").addEventListener("click",cerrarModal);
+g("mCancel").addEventListener("click",cerrarModal);
+g("mGuardar").addEventListener("click",guardar);
+g("cNo").addEventListener("click",function(){g("cOvl").style.display="none"});
+g("cSi").addEventListener("click",function(){
+  if(_dId){_recs=_recs.filter(function(r){return r.id!==_dId});sv("l2r",_recs);buildFMes();render();toast("🗑️ Eliminado")}
+  _dId=null;g("cOvl").style.display="none";
+});
+</script>
+</body>
+</html>
